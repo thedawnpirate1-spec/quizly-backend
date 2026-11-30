@@ -88,3 +88,14 @@ def test_request_uses_json_schema(settings, generated):
     config = sent_request_body(generated)["generationConfig"]
     assert "responseSchema" not in config
     assert config["responseJsonSchema"]["additionalProperties"] is False
+
+
+def test_options_and_answer_are_trimmed(generated):
+    """Padding in model output must not break the exact answer match."""
+    from quizzes.generation import GeneratedQuiz
+
+    padded = {"question_options": [" A ", "B ", "C", "D"], "answer": "A "}
+    generated["questions"][0].update(padded)
+    question = GeneratedQuiz.model_validate(generated).questions[0]
+    assert question.question_options == ["A", "B", "C", "D"]
+    assert question.answer == "A"

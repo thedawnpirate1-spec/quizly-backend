@@ -23,7 +23,7 @@ def plain_text(value):
 class GeneratedQuestion(BaseModel):
     """Exactly four distinct answers, one of which is correct."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     question_title: str = Field(min_length=1, max_length=1000)
     question_options: list[str] = Field(min_length=4, max_length=4)
     answer: str = Field(min_length=1, max_length=1000)
