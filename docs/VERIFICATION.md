@@ -52,3 +52,11 @@ This short-video result does not establish performance for long videos.
 
 GitHub Actions runs independent API checks without downloading Whisper models or
 calling external AI services. Its run status is separate from the local results above.
+
+The initial GitHub Actions run did **not start any test steps**: GitHub reported
+failed recent account payments or an insufficient spending limit. The account
+owner must resolve Billing & plans before rerunning the workflow. No billing
+settings were changed. Run: https://github.com/thedawnpirate1-spec/quizly-backend/actions/runs/46473730317
+
+The synthetic browser-test account and its quiz were removed after verification.
+No demonstration password or seeded account is included in the repository.
