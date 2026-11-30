@@ -5,7 +5,7 @@ from datetime import timedelta
 import pytest
 from django.contrib.auth import get_user_model
 from django.utils import timezone
-from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 
 pytestmark = pytest.mark.django_db
 
@@ -109,3 +109,21 @@ def test_unencodable_credentials(client, credentials, body):
     """Lone surrogates are invalid credentials, not a server error."""
     response = client.post("/api/login/", body, content_type="application/json")
     assert response.status_code == 401
+
+
+def test_logout_revokes_deactivated_account(client, credentials):
+    """A deactivated account can still revoke its session with the refresh cookie."""
+    client.post("/api/login/", credentials, format="json")
+    client.cookies.pop("access_token")
+    get_user_model().objects.update(is_active=False)
+    assert client.post("/api/token/refresh/").status_code == 401
+    assert client.post("/api/logout/").status_code == 200
+    assert BlacklistedToken.objects.count() == 1
+
+
+def test_logout_with_access_only(client, credentials):
+    """A valid access cookie alone revokes the parent session."""
+    client.post("/api/login/", credentials, format="json")
+    client.cookies.pop("refresh_token")
+    assert client.post("/api/logout/").status_code == 200
+    assert BlacklistedToken.objects.count() == 1

@@ -29,22 +29,28 @@ def active_session(token):
     return session
 
 
-def read_refresh(request):
-    """Validate refresh cookies and active account state."""
+def parent_refresh(request):
+    """Verify the refresh cookie and its parent session."""
     try:
         token = RefreshToken(request.COOKIES.get("refresh_token", ""))
-        active_session(token)
-        if not get_user_model().objects.filter(pk=token["user_id"], is_active=True).exists():
-            raise AuthenticationFailed("Session is invalid or expired.")
-        return token
-    except (TokenError, KeyError) as exc:
+    except TokenError as exc:
         raise AuthenticationFailed("Refresh token is invalid or missing.") from exc
+    active_session(token)
+    return token
+
+
+def read_refresh(request):
+    """Additionally require an active account before issuing access tokens."""
+    token = parent_refresh(request)
+    if not get_user_model().objects.filter(pk=token.get("user_id"), is_active=True).exists():
+        raise AuthenticationFailed("Session is invalid or expired.")
+    return token
 
 
 def logout_session(request):
     """Prefer refresh, falling back to a valid access session."""
     try:
-        token = read_refresh(request)
+        token = parent_refresh(request)
     except AuthenticationFailed:
         try:
             token = AccessToken(request.COOKIES.get("access_token", ""))
