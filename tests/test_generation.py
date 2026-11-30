@@ -1,8 +1,11 @@
 """Validate generated quiz structures before persistence."""
 
+import json
 from unittest.mock import MagicMock, patch
 
 import pytest
+from google.genai import types
+from google.genai._api_client import BaseApiClient
 
 
 @pytest.fixture
@@ -66,3 +69,22 @@ def test_generation_adapter(settings, generated):
         factory.return_value.__enter__.return_value.models.generate_content.return_value = response
         result = generate_quiz("lesson")
     assert result.title == "Science"
+
+
+def sent_request_body(generated):
+    """Run the real SDK serialization and replace only the HTTP transport."""
+    from quizzes.generation import generate_quiz
+
+    reply = {"candidates": [{"content": {"parts": [{"text": json.dumps(generated)}]}}]}
+    response = types.HttpResponse(headers={}, body=json.dumps(reply))
+    with patch.object(BaseApiClient, "request", return_value=response) as transport:
+        generate_quiz("lesson")
+    return transport.call_args.args[2]
+
+
+def test_request_uses_json_schema(settings, generated):
+    """The Developer API rejects additional_properties inside responseSchema."""
+    settings.GEMINI_API_KEY = "test-only-key"
+    config = sent_request_body(generated)["generationConfig"]
+    assert "responseSchema" not in config
+    assert config["responseJsonSchema"]["additionalProperties"] is False
