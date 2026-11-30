@@ -5,11 +5,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 from rest_framework.exceptions import ValidationError
 
+from quizzes.media import download_audio, validate_video
+
 
 def test_download_audio(tmp_path):
     """Use Node and produce a WAV file in the request's private directory."""
-    from quizzes.media import download_audio
-
     audio = tmp_path / "audio.wav"
     audio.write_bytes(b"test")
     downloader = MagicMock()
@@ -28,7 +28,5 @@ def test_download_audio(tmp_path):
 )
 def test_reject_live_or_playlist(info):
     """Do not start unbounded live or multi-video downloads."""
-    from quizzes.media import validate_video
-
     with pytest.raises(ValidationError):
         validate_video(info)

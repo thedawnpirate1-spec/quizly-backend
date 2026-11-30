@@ -60,3 +60,16 @@ settings were changed. Run: https://github.com/thedawnpirate1-spec/quizly-backen
 
 The synthetic browser-test account and its quiz were removed after verification.
 No demonstration password or seeded account is included in the repository.
+
+## Repeat verification
+
+A subsequent full run again passed all 63 tests with 95% coverage. Five additional
+probes in an isolated test database passed: access-only logout, rejected access
+after parent deletion, rejected access without sid, inactive-account rejection,
+and rejection of an admin quiz with no questions. The frontend returned HTTP 200;
+the protected API correctly returned HTTP 401 without authentication.
+
+One test function had grown to 15 physical lines after formatting; moving its
+imports to module scope restored the 14-line convention without changing behavior.
+Gemini remained unconfigured. GitHub Actions run 46473882184 was again prevented
+from starting by the account billing/spending-limit restriction.
