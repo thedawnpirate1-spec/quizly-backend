@@ -1,12 +1,18 @@
 """Quiz API endpoints."""
 
+import logging
+
+from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView, RetrieveUpdateDestroyAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from .models import Quiz
 from .permissions import IsOwner
-from .serializers import QuizSerializer, QuizUpdateSerializer
+from .serializers import QuizCreateSerializer, QuizSerializer, QuizUpdateSerializer
+from .services import create_quiz
+
+logger = logging.getLogger(__name__)
 
 
 class QuizListView(ListAPIView):
@@ -17,6 +23,19 @@ class QuizListView(ListAPIView):
     def get_queryset(self):
         """Prefetch questions to avoid one query per quiz."""
         return Quiz.objects.filter(owner=self.request.user).prefetch_related("questions")
+
+    def post(self, request):
+        """Generate synchronously and return the documented full representation."""
+        serializer = QuizCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            quiz = create_quiz(request.user, serializer.validated_data["url"])
+        except ValidationError:
+            raise
+        except Exception as exc:
+            logger.error("Quiz generation failed (%s)", type(exc).__name__)
+            return Response({"detail": "Quiz generation failed. Please try again."}, status=500)
+        return Response(QuizSerializer(quiz).data, status=201)
 
 
 class QuizDetailView(RetrieveUpdateDestroyAPIView):

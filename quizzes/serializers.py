@@ -3,6 +3,17 @@
 from rest_framework import serializers
 
 from .models import Question, Quiz
+from .youtube import canonical_url
+
+
+class QuizCreateSerializer(serializers.Serializer):
+    """Accept one canonicalized video URL."""
+
+    url = serializers.CharField(max_length=2048)
+
+    def validate_url(self, value):
+        """Normalize supported YouTube URL formats."""
+        return canonical_url(value)
 
 
 class QuestionSerializer(serializers.ModelSerializer):
