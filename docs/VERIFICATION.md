@@ -51,7 +51,7 @@ The quiz used for the browser run was synthetic.
 - Generation with a valid Gemini key: no key is configured. The request format
   passed the API's field check up to key validation; model access, quota, schema
   acceptance during generation and quiz quality remain unproven.
-- Legal and privacy pages still contain the supplied placeholders.
+- The privacy text has had no legal review. Open points: LEGAL-HANDOFF.md.
 - The GitHub Actions result for this push is not covered by this record.
 
 ### Known limits (not changed)
@@ -63,6 +63,12 @@ The quiz used for the browser run was synthetic.
 - The admin cannot swap two question positions in one save and accepts any URL as
   a quiz video URL.
 - Generation failures are logged by exception class only.
+
+## Legal pages (2026-11-30)
+
+The two placeholder pages in the local frontend checkout were filled and committed
+on its branch `legal-pages` (not pushed). Both were viewed at desktop width and
+375 px: content scrolls, no horizontal overflow, no console errors.
 
 ## Earlier record
 

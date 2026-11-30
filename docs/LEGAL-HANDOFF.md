@@ -1,21 +1,19 @@
 # Legal page handoff
 
-The provided frontend contains placeholder text in `pages/legalnotice.html` and
-`pages/privacy.html`. Operator name, address and contact email are not yet entered
-in these pages and are deliberately not recorded in this repository. Do not invent
-them or treat the placeholders as submission-ready.
+`pages/legalnotice.html` and `pages/privacy.html` have been filled in the separate
+frontend checkout, together with scrolling and small-screen styles in
+`shared/css/policy.css`. The change is committed only locally on the branch
+`legal-pages`; it is not part of this repository and has not been pushed.
+Operator details are deliberately not recorded here.
 
-The authorized changes are limited to these legal pages. Their content should
-accurately describe the actual local setup, including:
+The privacy text is a technical draft derived from this backend and the Gemini
+API terms. It is not legal advice and has not been reviewed by a lawyer.
 
-- account details and password hashes stored in the local SQLite database;
-- HttpOnly access/refresh cookies and their lifetimes;
-- temporary audio processing and local Whisper inference;
-- transcript transfer to the configured Gemini service;
-- YouTube embeds loaded by the supplied frontend;
-- retention/deletion practices and the operator's contact details.
+## Open points
 
-No unrelated frontend changes have been made. Once the operator supplies the
-details, update the pages in the separate frontend checkout and commit that change
-there in English. This handoff is a technical inventory, not a completed privacy
-notice or legal assessment.
+- The supplied start and login pages have no links to the legal pages, although
+  the checklist asks for footer links. Registration links only the privacy policy.
+- The quiz overview embeds youtube.com without prior consent.
+- Review the privacy text again whenever data handling changes.
+- Decide how the frontend change is submitted. The pages contain a private
+  address, and the frontend license restricts public redistribution.
