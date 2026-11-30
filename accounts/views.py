@@ -1,10 +1,14 @@
 """Authentication API responses."""
 
+from django.contrib.auth import authenticate
+from rest_framework.exceptions import AuthenticationFailed
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .cookies import clear_token_cookies, set_token_cookie
 from .serializers import RegistrationSerializer
+from .sessions import issue_tokens, logout_session, read_refresh
 from .utils import registration_errors, save_registration
 
 
@@ -29,3 +33,48 @@ class RegisterView(PublicView):
             return Response(registration_errors(serializer.errors), status=400)
         save_registration(serializer)
         return Response({"detail": "User created successfully!"}, status=201)
+
+
+class LoginView(PublicView):
+    """Authenticate credentials and set both JWT cookies."""
+
+    def post(self, request):
+        """Never expose tokens in the JSON body."""
+        data = request.data if isinstance(request.data, dict) else {}
+        user = authenticate(username=data.get("username"), password=data.get("password"))
+        if user is None:
+            raise AuthenticationFailed("Invalid username or password.")
+        refresh = issue_tokens(user)
+        info = {"id": user.pk, "username": user.username, "email": user.email}
+        response = Response({"detail": "Login successfully!", "user": info})
+        set_token_cookie(response, "refresh_token", refresh)
+        return set_token_cookie(response, "access_token", refresh.access_token)
+
+
+class RefreshView(PublicView):
+    """Refresh access using only the HttpOnly refresh cookie."""
+
+    def post(self, request):
+        """Accept the frontend's empty-body request."""
+        token = read_refresh(request)
+        response = Response({"detail": "Token refreshed"})
+        return set_token_cookie(response, "access_token", token.access_token)
+
+
+class LogoutView(PublicView):
+    """Revoke the current session and remove both cookies."""
+
+    def post(self, request):
+        """Clear stale cookies even when no valid session remains."""
+        try:
+            logout_session(request)
+        except AuthenticationFailed:
+            response = Response({"detail": "Authentication required."}, status=401)
+        else:
+            response = Response(
+                {
+                    "detail": "Log-Out successfully! All Tokens will be deleted. "
+                    "Refresh token is now invalid."
+                }
+            )
+        return clear_token_cookies(response)
