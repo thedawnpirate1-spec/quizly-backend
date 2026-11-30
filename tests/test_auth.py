@@ -32,6 +32,23 @@ def test_bad_login(client, credentials):
     assert response.status_code == 401
 
 
+@pytest.mark.parametrize("body", [{"username": [], "password": {}}, {"username": "x"}, []])
+def test_malformed_login(client, body):
+    """Malformed JSON structures must not raise server errors."""
+    assert client.post("/api/login/", body, format="json").status_code == 401
+
+
+def test_other_session_survives_logout(client, credentials):
+    """Logging out one browser does not revoke another independent login."""
+    from rest_framework.test import APIClient
+
+    other = APIClient(HTTP_ORIGIN="http://127.0.0.1:5500")
+    client.post("/api/login/", credentials, format="json")
+    other.post("/api/login/", credentials, format="json")
+    client.post("/api/logout/")
+    assert other.get("/api/quizzes/").status_code == 200
+
+
 def test_refresh_without_body(client, credentials):
     """Refresh matches the frontend's bodyless POST."""
     client.post("/api/login/", credentials, format="json")

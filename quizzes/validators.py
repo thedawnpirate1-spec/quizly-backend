@@ -17,5 +17,7 @@ def validate_options(value):
         raise ValidationError("Exactly four options are required.")
     for option in value:
         validate_plain_text(option)
+        if len(option) > 1000:
+            raise ValidationError("Options must not exceed 1000 characters.")
     if len({option.strip().casefold() for option in value}) != 4:
         raise ValidationError("Answer options must be distinct.")

@@ -46,6 +46,13 @@ def test_duplicate_email(client):
     assert response.status_code == 400
 
 
+def test_malformed_json_summary(client):
+    """Even parse errors carry the fixed frontend's registration summary."""
+    response = client.post("/api/register/", "{", content_type="application/json")
+    assert response.status_code == 400
+    assert response.json()["username"]
+
+
 @pytest.mark.parametrize("origin", ["", "null", "https://evil.example"])
 def test_origin_required(client, origin):
     """Reject unsafe requests before account creation."""
