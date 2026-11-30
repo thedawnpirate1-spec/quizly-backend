@@ -14,7 +14,10 @@ def test_download_audio(tmp_path):
     audio.write_bytes(b"test")
     downloader = MagicMock()
     downloader.extract_info.return_value = {"id": "abcdefghijk", "live_status": "not_live"}
-    with patch("quizzes.media.YoutubeDL") as factory:
+    with (
+        patch("quizzes.media.YoutubeDL") as factory,
+        patch("quizzes.media.which", return_value="tool"),
+    ):
         factory.return_value.__enter__.return_value = downloader
         assert download_audio("https://youtu.be/abcdefghijk", tmp_path) == audio
         assert factory.call_args.args[0]["js_runtimes"] == {"node": {}}
