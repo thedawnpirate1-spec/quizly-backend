@@ -1,8 +1,9 @@
 # Legal page handoff
 
 The provided frontend contains placeholder text in `pages/legalnotice.html` and
-`pages/privacy.html`. Actual operator name, address and contact email have not yet
-been supplied. Do not invent these or treat the placeholders as submission-ready.
+`pages/privacy.html`. Operator name, address and contact email are not yet entered
+in these pages and are deliberately not recorded in this repository. Do not invent
+them or treat the placeholders as submission-ready.
 
 The authorized changes are limited to these legal pages. Their content should
 accurately describe the actual local setup, including:

@@ -46,7 +46,9 @@ contexts. This deliberately disallows literal angle-bracket notation too.
 
 Canonical YouTube URL -> metadata validation -> yt-dlp audio -> FFmpeg WAV ->
 Whisper CPU transcript -> Gemini structured JSON -> Pydantic semantic validation ->
-atomic quiz and question insertion. Audio lives in TemporaryDirectory and is
+atomic quiz and question insertion. The schema is sent as `response_json_schema`;
+the Developer API rejects the `additional_properties` field which the SDK emits
+when the same strict model is passed as `response_schema`. Audio lives in TemporaryDirectory and is
 removed even when processing fails. Transcripts are not persisted.
 
 Network processing happens outside database transactions. A process-local lock

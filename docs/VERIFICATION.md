@@ -1,8 +1,74 @@
 # Verification record
 
+## Code review and corrections (2026-11-30, latest)
+
+The implementation was compared again with the checklist, the endpoint contract and
+frontend `ae8e8637e39d328e3b8a55670db77f121deffb49`. The sections further below
+describe the earlier state.
+
+Confirmed defects, each reproduced by a failing test or probe before the fix:
+
+1. **Quiz generation could not work.** The request carried
+   `responseSchema.additional_properties`, which the Gemini Developer API answers
+   with HTTP 400 `Unknown name "additional_properties"` (observed live with an
+   invalid key). The mocked client in the old test never serialized the request.
+2. Padded option text no longer matched the trimmed answer and failed the quiz.
+3. The admin add-account form had no email field; the second such account raised
+   a server error.
+4. Login with lone surrogate characters raised a server error.
+5. Logout with only a refresh cookie did not revoke a deactivated account's session.
+6. Removed or private videos returned 500 although the contract reserves 400 for
+   invalid URLs.
+
+### Automated checks
+
+- 82 pytest tests passed; application statement coverage 98%.
+- Ruff lint and format, Django system check, missing-migration check and
+  `pip check` passed. `requirements-lock.txt` matches the installed environment.
+- 118 handwritten functions have docstrings and at most 14 lines (`def` to last
+  body line, decorators excluded; generated migrations excluded).
+- Django 5.2 emits a `URLField.assume_scheme` deprecation warning for admin forms.
+
+### Live checks
+
+All against a throwaway database on ports 8010 (API) and 5501 (frontend). The
+frontend was a copy with only its API port changed.
+
+- Eight simultaneous registrations with one email: one 201, seven 400.
+- Bad and surrogate logins 401, bodyless refresh/logout without cookies 401,
+  foreign origin 403, non-JSON body 415.
+- Registration, login, library, title edit surviving reload, video embed, today
+  list, ten answers scored 10/10, answer list, delete, logout; afterwards the list
+  returned 401 and refresh failed.
+- Unavailable video: 400.
+- Real download and Whisper transcription of the short video named below, then a
+  Gemini request with a deliberately invalid key: `ClientError`, API 500.
+
+The quiz used for the browser run was synthetic.
+
+### Still not verified
+
+- Generation with a valid Gemini key: no key is configured. The request format
+  passed the API's field check up to key validation; model access, quota, schema
+  acceptance during generation and quiz quality remain unproven.
+- Legal and privacy pages still contain the supplied placeholders.
+- The GitHub Actions result for this push is not covered by this record.
+
+### Known limits (not changed)
+
+- Any `<` or `>` in generated text rejects the whole quiz, which may affect videos
+  about mathematics or programming.
+- No video duration cap or overall processing deadline.
+- The frontend treats 403 for another user's quiz like an expired login.
+- The admin cannot swap two question positions in one save and accepts any URL as
+  a quiz video URL.
+- Generation failures are logged by exception class only.
+
+## Earlier record
+
 Checked on 2026-11-30 using Python 3.14.3 on Windows.
 
-## Automated checks
+### Automated checks (earlier)
 
 - 63 pytest tests passed; measured application statement coverage: 95%.
 - Ruff lint and formatting passed.
@@ -16,7 +82,7 @@ Checked on 2026-11-30 using Python 3.14.3 on Windows.
   parent expiry, ownership, editing/deletion, URL normalization, generated schemas,
   download adapters, transcription adapters, rollback and tempfile cleanup.
 
-## Browser smoke test
+### Browser smoke test
 
 Chrome with frontend `ae8e8637e39d328e3b8a55670db77f121deffb49`, frontend on
 127.0.0.1:5500 and backend on 127.0.0.1:8000:
@@ -32,7 +98,7 @@ These checks used a clearly labelled synthetic quiz, not AI-generated content.
 The supplied frontend saves edits after a one-second keydown debounce; navigating
 away immediately can lose edits. Its code was not changed.
 
-## Live media check
+### Live media check
 
 The public short video `https://www.youtube.com/watch?v=jNQXAC9IVRw` was downloaded
 using the actual yt-dlp/Node/FFmpeg adapter and transcribed with Whisper `base` on CPU.
@@ -41,12 +107,12 @@ seconds including the initial 139 MiB Whisper model download. The temporary audi
 directory was removed automatically. The cached model remains available locally.
 This short-video result does not establish performance for long videos.
 
-## Not yet verified / required handoff
+### Not yet verified at that time
 
 - Real Gemini authentication, quota, model access and a full live generated quiz:
   GEMINI_API_KEY has not been supplied. The adapter was tested with mocked SDK output.
-- Actual operator/legal/privacy content: operator details are missing; the supplied
-  frontend placeholders are unchanged.
+- Actual operator/legal/privacy content: the supplied frontend placeholders are
+  unchanged.
 - No production deployment, multi-process load test or browser matrix is claimed.
 - No external security audit is claimed. This is a local development implementation.
 
@@ -61,7 +127,7 @@ settings were changed. Run: https://github.com/thedawnpirate1-spec/quizly-backen
 The synthetic browser-test account and its quiz were removed after verification.
 No demonstration password or seeded account is included in the repository.
 
-## Repeat verification
+### Repeat verification
 
 A subsequent full run again passed all 63 tests with 95% coverage. Five additional
 probes in an isolated test database passed: access-only logout, rejected access

@@ -35,5 +35,5 @@ Build a local Django REST backend for the supplied Quizly frontend.
 - https://cdn.developerakademie.com/courses/Backend/EndpointDoku/quizly.doku.json
 
 ## Remaining external inputs
-Gemini API key and actual operator details for the frontend legal pages.
+Gemini API key, and the frontend legal pages, which still contain placeholders.
 No arbitrary video duration cap is agreed; measure before choosing one.
