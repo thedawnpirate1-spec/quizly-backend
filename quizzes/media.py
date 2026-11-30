@@ -5,6 +5,7 @@ from shutil import which
 
 from rest_framework.exceptions import ValidationError
 from yt_dlp import YoutubeDL
+from yt_dlp.utils import DownloadError, ExtractorError
 
 from .youtube import canonical_url
 
@@ -15,6 +16,18 @@ def validate_video(info):
         raise ValidationError({"url": "An individual video is required."})
     if info.get("is_live") or info.get("live_status") in {"is_live", "is_upcoming", "post_live"}:
         raise ValidationError({"url": "Live or upcoming videos are not supported."})
+
+
+def read_metadata(downloader, url):
+    """Report videos YouTube refuses to serve as invalid input, not as server errors."""
+    try:
+        return downloader.extract_info(url, download=False)
+    except DownloadError as exc:
+        error = exc.exc_info[1] if exc.exc_info else None
+        if isinstance(error, ExtractorError) and error.expected and error.cause is None:
+            message = "This video is unavailable or cannot be accessed."
+            raise ValidationError({"url": message}) from exc
+        raise
 
 
 def download_options(directory):
@@ -37,8 +50,7 @@ def download_audio(url, directory):
         raise RuntimeError("FFmpeg and Node must be available on PATH.")
     url = canonical_url(url)
     with YoutubeDL(download_options(directory)) as downloader:
-        info = downloader.extract_info(url, download=False)
-        validate_video(info)
+        validate_video(read_metadata(downloader, url))
         downloader.extract_info(url, download=True)
     audio = Path(directory) / "audio.wav"
     if not audio.is_file():

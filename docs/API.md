@@ -31,13 +31,14 @@ lowercase letter, uppercase letter and digit. Errors additionally populate
 
 ## Errors
 
-- 400: invalid input, duplicate registration, unsupported live/playlist content.
+- 400: invalid input, duplicate registration, unsupported live/playlist content, or a
+  video YouTube refuses to serve (removed, private, restricted).
 - 401: missing, invalid or expired authentication. Invalid login uses a generic message.
 - 403: untrusted request origin or another user's existing quiz.
 - 404: quiz does not exist.
 - 405: unsupported method.
 - 415: unsupported non-JSON body type.
-- 500: downstream generation/download/inference or server failure.
+- 500: network, download tooling, transcription, generation or server failure.
 
 Unsuccessful logout without usable authentication returns 401 and still expires
 the auth cookies. A valid refresh cookie can authenticate logout when access has

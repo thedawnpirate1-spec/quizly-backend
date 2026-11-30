@@ -127,8 +127,9 @@ previously issued access tokens.
 - **Markup rejected:** text containing `<` or `>` is intentionally rejected because
   the supplied frontend inserts some titles into HTML. This applies to admin edits too.
 - **Unavailable YouTube content:** the downloader cannot bypass private, age-gated,
-  regional or other access restrictions. Such downstream failures return a generic
-  processing error; malformed URLs and live/playlist inputs return 400.
+  regional or other access restrictions. Videos YouTube refuses to serve return 400,
+  as do malformed URLs and live/playlist inputs. This includes YouTube's own bot
+  checks. Network and tooling failures return 500.
 
 ## Remaining handoff items
 
