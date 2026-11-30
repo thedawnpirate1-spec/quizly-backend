@@ -1,5 +1,6 @@
 """Creation integration, atomic persistence and temporary file cleanup."""
 
+from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
@@ -24,32 +25,39 @@ def quiz_data():
     """Prepare valid AI output."""
     from quizzes.generation import GeneratedQuiz
 
-    return GeneratedQuiz(
-        title="Science",
-        description="Lesson",
-        questions=[
-            {
-                "question_title": f"Question {i}?",
-                "question_options": ["A", "B", "C", "D"],
-                "answer": "A",
-            }
-            for i in range(10)
-        ],
-    )
+    questions = [sample_question(i) for i in range(10)]
+    return GeneratedQuiz(title="Science", description="Lesson", questions=questions)
 
 
-def test_creation(logged_in, quiz_data, settings):
-    """Persist the full quiz and remove the temporary workspace."""
+def sample_question(number):
+    """Build one valid generated question."""
+    return {
+        "question_title": f"Question {number}?",
+        "question_options": ["A", "B", "C", "D"],
+        "answer": "A",
+    }
+
+
+@pytest.fixture
+def processing(settings, quiz_data):
+    """Replace external processing while retaining real tempfiles and persistence."""
     settings.GEMINI_API_KEY = "test-key"
-    with (
-        patch("quizzes.services.download_audio") as download,
-        patch("quizzes.services.transcribe", return_value="lesson"),
-        patch("quizzes.services.generate_quiz", return_value=quiz_data),
-    ):
-        response = logged_in.post(
-            "/api/quizzes/", {"url": "https://youtu.be/abcdefghijk"}, format="json"
-        )
-        directory = download.call_args.args[1]
+    with ExitStack() as stack:
+        download = stack.enter_context(patch("quizzes.services.download_audio"))
+        speech = stack.enter_context(patch("quizzes.services.transcribe", return_value="lesson"))
+        stack.enter_context(patch("quizzes.services.generate_quiz", return_value=quiz_data))
+        yield download, speech
+
+
+def post_video(client):
+    """Submit the same short video URL used by the compatibility tests."""
+    return client.post("/api/quizzes/", {"url": "https://youtu.be/abcdefghijk"}, format="json")
+
+
+def test_creation(logged_in, processing):
+    """Persist the full quiz and remove the temporary workspace."""
+    response = post_video(logged_in)
+    directory = processing[0].call_args.args[1]
     assert response.status_code == 201
     assert len(response.json()["questions"]) == 10
     assert response.json()["video_url"] == "https://www.youtube.com/watch?v=abcdefghijk"
@@ -57,17 +65,11 @@ def test_creation(logged_in, quiz_data, settings):
     assert Quiz.objects.count() == 1
 
 
-def test_failure_cleanup(logged_in, settings):
+def test_failure_cleanup(logged_in, processing):
     """Processing errors leave neither quiz rows nor temporary directories."""
-    settings.GEMINI_API_KEY = "test-key"
-    with (
-        patch("quizzes.services.download_audio") as download,
-        patch("quizzes.services.transcribe", side_effect=RuntimeError("private detail")),
-    ):
-        response = logged_in.post(
-            "/api/quizzes/", {"url": "https://youtu.be/abcdefghijk"}, format="json"
-        )
-        directory = download.call_args.args[1]
+    processing[1].side_effect = RuntimeError("private detail")
+    response = post_video(logged_in)
+    directory = processing[0].call_args.args[1]
     assert response.status_code == 500
     assert "private detail" not in str(response.content)
     assert not Path(directory).exists()
@@ -87,9 +89,7 @@ def test_persistence_rollback(logged_in, quiz_data):
     from quizzes.services import save_quiz
 
     user = get_user_model().objects.get(username="owner")
-    with (
-        patch("quizzes.services.Question.objects.create", side_effect=RuntimeError),
-        pytest.raises(RuntimeError),
-    ):
-        save_quiz(user, "https://www.youtube.com/watch?v=abcdefghijk", quiz_data)
+    with patch("quizzes.services.Question.objects.create", side_effect=RuntimeError):
+        with pytest.raises(RuntimeError):
+            save_quiz(user, "https://www.youtube.com/watch?v=abcdefghijk", quiz_data)
     assert Quiz.objects.count() == 0
