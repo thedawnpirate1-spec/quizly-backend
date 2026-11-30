@@ -96,3 +96,16 @@ def test_access_rejected_after_parent_expiry(client, credentials):
     request.COOKIES["access_token"] = client.cookies["access_token"].value
     with pytest.raises(AuthenticationFailed):
         CookieAuthentication().authenticate(request)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        r'{"username": "\ud800", "password": "x"}',
+        r'{"username": "learner", "password": "\ud800"}',
+    ],
+)
+def test_unencodable_credentials(client, credentials, body):
+    """Lone surrogates are invalid credentials, not a server error."""
+    response = client.post("/api/login/", body, content_type="application/json")
+    assert response.status_code == 401

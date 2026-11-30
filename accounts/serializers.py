@@ -8,6 +8,13 @@ from rest_framework import serializers
 from .models import User
 
 
+class LoginSerializer(serializers.Serializer):
+    """Reject missing, null-byte and unencodable credentials before authentication."""
+
+    username = serializers.CharField(trim_whitespace=False)
+    password = serializers.CharField(trim_whitespace=False)
+
+
 class RegistrationSerializer(serializers.ModelSerializer):
     """Validate the fixed frontend registration payload."""
 

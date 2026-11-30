@@ -4,15 +4,13 @@ from django.contrib.auth import authenticate
 from django.db import IntegrityError, transaction
 from rest_framework.exceptions import AuthenticationFailed, ValidationError
 
+from .serializers import LoginSerializer
+
 
 def authenticate_credentials(data):
     """Reject malformed credentials before passing them to Django's backend."""
-    if not isinstance(data, dict):
-        raise AuthenticationFailed("Invalid username or password.")
-    values = [data.get("username"), data.get("password")]
-    if not all(isinstance(value, str) and value for value in values):
-        raise AuthenticationFailed("Invalid username or password.")
-    user = authenticate(username=values[0], password=values[1])
+    serializer = LoginSerializer(data=data)
+    user = authenticate(**serializer.validated_data) if serializer.is_valid() else None
     if user is None:
         raise AuthenticationFailed("Invalid username or password.")
     return user
