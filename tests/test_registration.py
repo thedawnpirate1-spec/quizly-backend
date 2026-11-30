@@ -2,6 +2,10 @@
 
 import pytest
 from django.contrib.auth import get_user_model
+from rest_framework.exceptions import ValidationError
+
+from accounts.serializers import RegistrationSerializer
+from accounts.utils import save_registration
 
 pytestmark = pytest.mark.django_db
 DATA = {
@@ -58,3 +62,15 @@ def test_origin_required(client, origin):
     """Reject unsafe requests before account creation."""
     response = client.post("/api/register/", DATA, format="json", HTTP_ORIGIN=origin)
     assert response.status_code == 403
+
+
+@pytest.mark.parametrize("taken", [{"email": "STUDENT@example.com"}, {"username": "student"}])
+def test_registration_race(taken):
+    """An account created between validation and saving yields a validation error."""
+    serializer = RegistrationSerializer(data=DATA)
+    assert serializer.is_valid()
+    account = {"username": "rival", "email": "rival@example.com"} | taken
+    get_user_model().objects.create_user(password="Study123", **account)
+    with pytest.raises(ValidationError):
+        save_registration(serializer)
+    assert get_user_model().objects.count() == 1
