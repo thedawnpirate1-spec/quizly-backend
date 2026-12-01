@@ -134,8 +134,8 @@ previously issued access tokens.
 ## Remaining handoff items
 
 - Configure a real Gemini key and complete a full live generation test.
-- Submit the locally committed legal pages with the frontend and settle the open
-  points in [LEGAL-HANDOFF.md](docs/LEGAL-HANDOFF.md).
+- The frontend is left unchanged, so its legal and privacy pages still show
+  placeholders. See [LEGAL-HANDOFF.md](docs/LEGAL-HANDOFF.md).
 - No persistent game progress is implemented, as agreed with the teacher.
 - Frontend code is supplied by Developer Akademie and remains in its own checkout;
   its license and attribution continue to apply.

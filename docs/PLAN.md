@@ -4,7 +4,7 @@ Build a local Django REST backend for the supplied Quizly frontend.
 
 ## Decisions
 - Backend: C:/Users/theda/Dev/quizly; separate repository quizly-backend.
-- Frontend: separate sibling checkout, unchanged except legal pages.
+- Frontend: separate sibling checkout, left unchanged.
 - English code, documentation and small, independently checked commits.
 - No persistent game progress (approved by the teacher).
 - Cookie JWT authentication; logout revokes the current session only.
@@ -35,5 +35,5 @@ Build a local Django REST backend for the supplied Quizly frontend.
 - https://cdn.developerakademie.com/courses/Backend/EndpointDoku/quizly.doku.json
 
 ## Remaining external inputs
-Gemini API key. The frontend legal pages are filled locally; see LEGAL-HANDOFF.md.
+Gemini API key. The frontend legal pages stay as supplied; see LEGAL-HANDOFF.md.
 No arbitrary video duration cap is agreed; measure before choosing one.
