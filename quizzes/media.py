@@ -9,6 +9,37 @@ from yt_dlp.utils import DownloadError, ExtractorError
 
 from .youtube import canonical_url
 
+SERVICE_FAILURES = (
+    "not a bot",
+    "captcha",
+    "rate limit",
+    "rate-limit",
+    "too many requests",
+    "try again later",
+    "ip is likely being blocked",
+    "http error 429",
+)
+VIDEO_FAILURES = (
+    "video unavailable",
+    "private video",
+    "video has been removed",
+    "video is not available",
+    "video does not exist",
+    "age-restricted",
+    "confirm your age",
+    "not made this video available in your country",
+)
+
+
+def is_video_input_error(error):
+    """Classify only recognized video restrictions; preserve unknown service failures."""
+    if not isinstance(error, ExtractorError) or not error.expected or error.cause is not None:
+        return False
+    message = str(error).casefold()
+    if any(fragment in message for fragment in SERVICE_FAILURES):
+        return False
+    return any(fragment in message for fragment in VIDEO_FAILURES)
+
 
 def validate_video(info):
     """Refuse playlists, upcoming events and running livestreams."""
@@ -18,13 +49,13 @@ def validate_video(info):
         raise ValidationError({"url": "Live or upcoming videos are not supported."})
 
 
-def read_metadata(downloader, url):
-    """Report videos YouTube refuses to serve as invalid input, not as server errors."""
+def extract_video(downloader, url, download=False):
+    """Apply the same conservative error mapping to metadata and audio extraction."""
     try:
-        return downloader.extract_info(url, download=False)
+        return downloader.extract_info(url, download=download)
     except DownloadError as exc:
         error = exc.exc_info[1] if exc.exc_info else None
-        if isinstance(error, ExtractorError) and error.expected and error.cause is None:
+        if is_video_input_error(error):
             message = "This video is unavailable or cannot be accessed."
             raise ValidationError({"url": message}) from exc
         raise
@@ -50,8 +81,8 @@ def download_audio(url, directory):
         raise RuntimeError("FFmpeg and Node must be available on PATH.")
     url = canonical_url(url)
     with YoutubeDL(download_options(directory)) as downloader:
-        validate_video(read_metadata(downloader, url))
-        downloader.extract_info(url, download=True)
+        validate_video(extract_video(downloader, url))
+        extract_video(downloader, url, download=True)
     audio = Path(directory) / "audio.wav"
     if not audio.is_file():
         raise RuntimeError("The downloader did not produce an audio file.")

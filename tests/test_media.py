@@ -33,10 +33,11 @@ def test_reject_live_or_playlist(info):
         validate_video(info)
 
 
-def download_with_error(tmp_path, error):
-    """Run the adapter while yt-dlp fails during the metadata request."""
+def download_with_error(tmp_path, error, stage=0):
+    """Fail either extraction call without contacting YouTube."""
     downloader = MagicMock()
-    downloader.extract_info.side_effect = DownloadError("failed", (type(error), error, None))
+    failure = DownloadError("failed", (type(error), error, None))
+    downloader.extract_info.side_effect = [{"id": "abcdefghijk"}] * stage + [failure]
     with (
         patch("quizzes.media.YoutubeDL") as factory,
         patch("quizzes.media.which", return_value="tool"),
@@ -45,10 +46,29 @@ def download_with_error(tmp_path, error):
         download_audio("https://youtu.be/abcdefghijk", tmp_path)
 
 
-def test_unavailable_video_is_invalid_input(tmp_path):
+@pytest.mark.parametrize("stage", [0, 1])
+def test_unavailable_video_is_invalid_input(tmp_path, stage):
     """A video YouTube refuses to serve is a bad URL, not a server failure."""
     with pytest.raises(ValidationError):
-        download_with_error(tmp_path, ExtractorError("unavailable", expected=True))
+        download_with_error(tmp_path, ExtractorError("Video unavailable", expected=True), stage)
+
+
+@pytest.mark.parametrize("stage", [0, 1])
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Sign in to confirm you are not a bot",
+        "Video unavailable: captcha challenge",
+        "This content isn't available, try again later",
+        "Your session has been rate-limited",
+        "All player responses are invalid. Your IP is likely being blocked by Youtube",
+        "An unknown expected extractor failure",
+    ],
+)
+def test_service_restrictions_remain_server_errors(tmp_path, stage, message):
+    """Transient blocks and unknown failures must not blame the supplied URL."""
+    with pytest.raises(DownloadError):
+        download_with_error(tmp_path, ExtractorError(message, expected=True), stage)
 
 
 @pytest.mark.parametrize(
