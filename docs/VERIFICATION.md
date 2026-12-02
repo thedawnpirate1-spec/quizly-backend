@@ -1,5 +1,34 @@
 # Verification record
 
+## Real frontend walkthrough (2026-12-02, latest)
+
+The original frontend at commit `ae8e8637e39d328e3b8a55670db77f121deffb49`
+was served read-only on 127.0.0.1:5500. A separate backend process on port 8000
+used a disposable SQLite database and a dedicated test account; the existing
+`db.sqlite3` was not used. Neither port was occupied before the test.
+
+Verified through the browser, without mocks or frontend edits:
+
+- Login and redirect to the empty library.
+- Enter video `https://www.youtube.com/watch?v=jNQXAC9IVRw` and click Generate Quiz.
+  The real download, Whisper transcription, `gemini-3.5-flash-lite` request and
+  database persistence completed; POST returned 201.
+- Generated title, description, today's quiz list and YouTube embed appeared.
+- Answer all ten questions, reach a 10/10 (100%) result and inspect all ten answers.
+- Return to the library and reopen the saved quiz.
+- Edit its title, wait for the frontend's save debounce and reload: the edited
+  title remained. The backend recorded a successful PATCH.
+- Logout succeeded and returned to the login page.
+
+Observed limitations: Whisper again transcribed "trunks" as "punks", and the
+very short source produced repetitive questions. Schema-valid output is not a
+guarantee of educational quality. Returning to the library also triggered an
+unnecessary frontend GET `/api/quizzes/null/` (404), but the library and subsequent
+quiz navigation worked. The supplied frontend was deliberately not modified.
+
+The temporary test servers were stopped after verification. No demonstration
+account or generated quiz was added to the user's existing database.
+
 ## Submission preparation (2026-12-02, latest)
 
 - Corrected YouTube error classification for both metadata inspection and audio
@@ -24,9 +53,8 @@
 - Content quality is not guaranteed by schema validation: the short sample's
   Whisper transcript rendered "trunks" as "punks", which appeared in generated
   questions. A longer educational video still needs a manual quality check.
-- No new browser run was performed for this live-generated quiz. Earlier browser
-  checks below used synthetic content. Restart the local backend to load the new
-  key/model before the final frontend walkthrough.
+- At this stage no browser run had been performed for the live-generated quiz;
+  the later real frontend walkthrough is recorded above.
 - The backend repository is now public with the user's authorization. A scan of
   reachable Git blobs found no local API/signing secrets, common credential
   patterns, committed `.env` or SQLite database. Commit author name/email were

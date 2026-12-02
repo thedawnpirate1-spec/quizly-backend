@@ -135,8 +135,9 @@ previously issued access tokens.
 
 ## Remaining handoff items
 
-- Complete the final frontend walkthrough with a real generated quiz. Backend
-  live generation succeeded with `gemini-3.5-flash-lite`; see VERIFICATION.md.
+- Backend live generation and a full walkthrough in the unchanged frontend
+  succeeded with `gemini-3.5-flash-lite`; see VERIFICATION.md. Review generated
+  content before use: transcription errors can propagate into quiz questions.
 - The frontend is left unchanged, so its legal and privacy pages still show
   placeholders. See [LEGAL-HANDOFF.md](docs/LEGAL-HANDOFF.md).
 - No persistent game progress is implemented, as agreed with the teacher.
