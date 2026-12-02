@@ -1,5 +1,18 @@
 # Verification record
 
+## Submission handoff (2026-12-03)
+
+- The teacher uses their own frontend and accepts the unchanged reference frontend,
+  as confirmed by the student. Legal/privacy placeholders are therefore not an
+  outstanding backend submission task. See LEGAL-HANDOFF.md.
+- The completed implementation plan was removed. README setup/start commands remain
+  the installation guide, including a separate terminal for the reference frontend.
+- `.env.example` now selects the model verified end-to-end (`gemini-3.5-flash-lite`),
+  matching the README instructions. Existing local secrets/configuration were not changed.
+- Verified successful GitHub Actions run for `d1fb722`, including dependency
+  installation, lint/format, Django/migration checks and pytest:
+  https://github.com/thedawnpirate1-spec/quizly-backend/actions/runs/46985633291.
+
 ## Real frontend walkthrough (2026-12-02, latest)
 
 The original frontend at commit `ae8e8637e39d328e3b8a55670db77f121deffb49`

@@ -34,8 +34,8 @@ Copy-Item .env.example .env
 Put that random value in `DJANGO_SECRET_KEY` in `.env`. Set `GEMINI_API_KEY` locally.
 For the model verified end-to-end on 2026-12-02, set
 `GEMINI_MODEL=gemini-3.5-flash-lite`. Model availability can vary by account.
-Never commit `.env` or paste the key into an issue/chat. On this workstation `.env`
-and `.venv` already exist; do not overwrite an existing `.env`.
+Never commit `.env` or paste the key into an issue/chat. For an existing installation,
+keep its `.env` and `.venv`; do not overwrite the configuration with the example.
 
 ```powershell
 ffmpeg -version
@@ -51,7 +51,10 @@ Whisper cache. Restart Django after changing `.env`.
 
 ## Run the supplied frontend
 
-Keep the frontend outside the backend repository:
+The teacher tests this backend with their own frontend. For a local walkthrough,
+the supplied reference frontend can be run separately without changing its files.
+Keep the backend running, open a second PowerShell terminal in the backend checkout,
+and keep the frontend outside the backend repository:
 
 ```powershell
 git clone https://github.com/Developer-Akademie-Backendkurs/project.Quizly.git ../quizly-frontend
@@ -61,7 +64,6 @@ Set-Location ../quizly-frontend
 
 Open <http://127.0.0.1:5500/pages/login.html> and register an account.
 The verified frontend revision is `ae8e8637e39d328e3b8a55670db77f121deffb49`.
-The existing workstation checkout is `C:\Users\theda\Dev\quizly-frontend`.
 Serve that directory as the web root. Use **127.0.0.1**, not `localhost`:
 the supplied API URL is fixed to `http://127.0.0.1:8000/api/`.
 
@@ -73,7 +75,7 @@ the supplied API URL is fixed to `http://127.0.0.1:8000/api/`.
 | `DJANGO_DEBUG` | Local Django debug mode; example enables it |
 | `AUTH_COOKIE_SECURE` | `False` for local HTTP; `True` requires HTTPS |
 | `GEMINI_API_KEY` | Required for real generation; never returned or logged |
-| `GEMINI_MODEL` | Defaults to `gemini-3.8-flash` |
+| `GEMINI_MODEL` | Example configuration uses tested `gemini-3.5-flash-lite`; code fallback is `gemini-3.8-flash` |
 | `WHISPER_MODEL` | Defaults to multilingual `base`, CPU inference |
 
 ## API and security
@@ -133,13 +135,14 @@ previously issued access tokens.
   inputs. Bot checks, captchas, rate limits, unknown extractor errors and network
   or tooling failures return 500. Both metadata and audio extraction use this rule.
 
-## Remaining handoff items
+## Submission scope and verification
 
 - Backend live generation and a full walkthrough in the unchanged frontend
   succeeded with `gemini-3.5-flash-lite`; see VERIFICATION.md. Review generated
   content before use: transcription errors can propagate into quiz questions.
-- The frontend is left unchanged, so its legal and privacy pages still show
-  placeholders. See [LEGAL-HANDOFF.md](docs/LEGAL-HANDOFF.md).
+- As confirmed with the teacher on 2026-12-03, the teacher uses their own frontend.
+  The reference frontend remains unchanged; its placeholder legal/privacy pages
+  are not a blocker for this backend submission. See [LEGAL-HANDOFF.md](docs/LEGAL-HANDOFF.md).
 - No persistent game progress is implemented, as agreed with the teacher.
 - Frontend code is supplied by Developer Akademie and remains in its own checkout;
   its license and attribution continue to apply.

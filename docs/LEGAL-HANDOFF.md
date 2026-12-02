@@ -1,9 +1,9 @@
 # Legal page handoff
 
-Decision of 2026-12-01: the supplied frontend is left unchanged. Its
-`pages/legalnotice.html` and `pages/privacy.html` therefore still show placeholders,
-and checklist user story 10 (legal information) is not fulfilled by this project.
+Confirmed by the student on 2026-12-03: the teacher tests the backend with their own
+frontend and accepts the unchanged reference frontend for this submission.
 
-An unused draft exists only in the local frontend checkout on the branch
-`legal-pages`. It has not been pushed and has had no legal review. Operator details
-are deliberately not recorded in this repository.
+The reference frontend's legal and privacy pages still contain placeholders.
+These are not a blocker for the agreed backend submission; this does not assert
+that the placeholder pages satisfy requirements for a publicly operated website.
+No frontend edits or operator details are included in this repository.
