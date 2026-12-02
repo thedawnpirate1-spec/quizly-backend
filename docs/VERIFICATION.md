@@ -1,6 +1,41 @@
 # Verification record
 
-## Code review and corrections (2026-11-30, latest)
+## Submission preparation (2026-12-02, latest)
+
+- Corrected YouTube error classification for both metadata inspection and audio
+  extraction. Recognized video restrictions return 400; bot/captcha/rate-limit
+  failures and unknown extractor errors remain 500. Message matching is conservative
+  and depends on yt-dlp wording.
+- Seven regression cases failed before the correction. Afterwards all 95 tests
+  passed with 98% application statement coverage. Ruff lint/format, Django checks,
+  missing-migration checks and `pip check` passed. Function length/docstring checks
+  passed using the existing 14-line convention.
+- Real generation used an isolated in-memory SQLite database, never the existing
+  `db.sqlite3` or running application servers. YouTube video `jNQXAC9IVRw` was
+  downloaded and transcribed with local Whisper, then sent to the real Gemini API.
+- `gemini-3.8-flash` returned 503 (high demand), then 504 (deadline exceeded).
+  `gemini-2.5-flash` returned 404 stating it is unavailable to new users and
+  recommending `gemini-3.5-flash-lite`.
+- **The full pipeline succeeded with `gemini-3.5-flash-lite` in 13.1 seconds:**
+  the generated quiz contained ten questions with four distinct choices and valid
+  answers, and all objects were saved through the normal transactional service.
+  This also exercised real acceptance of the submitted JSON schema. The local
+  ignored `.env` now selects this working model; the code default remains unchanged.
+- Content quality is not guaranteed by schema validation: the short sample's
+  Whisper transcript rendered "trunks" as "punks", which appeared in generated
+  questions. A longer educational video still needs a manual quality check.
+- No new browser run was performed for this live-generated quiz. Earlier browser
+  checks below used synthetic content. Restart the local backend to load the new
+  key/model before the final frontend walkthrough.
+- The backend repository is now public with the user's authorization. A scan of
+  reachable Git blobs found no local API/signing secrets, common credential
+  patterns, committed `.env` or SQLite database. Commit author name/email were
+  explicitly approved for publication. The frontend remains unchanged.
+- GitHub Actions successfully ran lint, format, Django/migration checks and pytest
+  for correction commit `c2db446`: https://github.com/thedawnpirate1-spec/quizly-backend/actions/runs/46936284489.
+  The earlier billing-related CI failure is historical, not a current blocker.
+
+## Code review and corrections (2026-11-30)
 
 The implementation was compared again with the checklist, the endpoint contract and
 frontend `ae8e8637e39d328e3b8a55670db77f121deffb49`. The sections further below

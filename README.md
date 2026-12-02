@@ -32,6 +32,8 @@ Copy-Item .env.example .env
 ```
 
 Put that random value in `DJANGO_SECRET_KEY` in `.env`. Set `GEMINI_API_KEY` locally.
+For the model verified end-to-end on 2026-12-02, set
+`GEMINI_MODEL=gemini-3.5-flash-lite`. Model availability can vary by account.
 Never commit `.env` or paste the key into an issue/chat. On this workstation `.env`
 and `.venv` already exist; do not overwrite an existing `.env`.
 
@@ -126,14 +128,15 @@ previously issued access tokens.
   Each server process keeps one model; inference is serialized within that process.
 - **Markup rejected:** text containing `<` or `>` is intentionally rejected because
   the supplied frontend inserts some titles into HTML. This applies to admin edits too.
-- **Unavailable YouTube content:** the downloader cannot bypass private, age-gated,
-  regional or other access restrictions. Videos YouTube refuses to serve return 400,
-  as do malformed URLs and live/playlist inputs. This includes YouTube's own bot
-  checks. Network and tooling failures return 500.
+- **Unavailable YouTube content:** recognized unavailable, private, age-gated and
+  regional video restrictions return 400, as do malformed URLs and live/playlist
+  inputs. Bot checks, captchas, rate limits, unknown extractor errors and network
+  or tooling failures return 500. Both metadata and audio extraction use this rule.
 
 ## Remaining handoff items
 
-- Configure a real Gemini key and complete a full live generation test.
+- Complete the final frontend walkthrough with a real generated quiz. Backend
+  live generation succeeded with `gemini-3.5-flash-lite`; see VERIFICATION.md.
 - The frontend is left unchanged, so its legal and privacy pages still show
   placeholders. See [LEGAL-HANDOFF.md](docs/LEGAL-HANDOFF.md).
 - No persistent game progress is implemented, as agreed with the teacher.
